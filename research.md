@@ -89,15 +89,15 @@ Why this concept:
   sells the full position at the reported price and pays the beneficiary.
 - `MockToken`: minimal ERC-20 for the demo asset and stablecoin.
 
-## Status / blocker
+## Status
 
 - Contracts written, **11/11 Foundry tests pass** (full loop simulated with a
   mock system contract etched at the real system address + a mock proxy).
-- Deploy scripts written and compiling (script/DeployOrigin, DeployReactive,
-  DeployVault, SetupDemo).
-- **Deployment is blocked on testnet funds**: the agent wallet
-  (0x1359a91FeFf1dE87c4623E45d23C6B64a4547Ea1) holds 0 ETH on Ethereum Sepolia
-  and Base Sepolia and 0 lREACT on Lasna (verified on-chain 2026-11-29).
-  Every public Sepolia faucet requires an account login, wallet-connect, or
-  captcha in a browser — a user/parent step. Exact unblock procedure and
-  amounts are in `submission-kit.md`. Needed: ~0.3 Sepolia ETH total.
+- **Deployed and executed live on testnet 2026-11-29** (phase 2). The funding
+  blocker (wallet at 0 everywhere) was resolved with 0.05 Sepolia ETH from a
+  faucet; amounts were scaled down from the original ~0.3 ETH plan: 0.01 ETH
+  converted to lREACT (1.05 credited), RSC funded with 0.5 lREACT, vault
+  funded with 0.01 ETH. The full loop ran on-chain: dip to $2,800 observed
+  with no action; crash to $2,400 triggered liquidation of 10 mETH →
+  24,000 mUSD to the beneficiary, ≈12 s end-to-end. Addresses and tx hashes
+  are in `README.md`; measurements are in `evidence.md`.

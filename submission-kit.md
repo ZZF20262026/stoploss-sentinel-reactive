@@ -1,12 +1,22 @@
 # Submission kit — Reactive Omni Buildathon (parent completes the account-side steps)
 
-## ⛔ Unblock first: fund the agent wallet with testnet ETH
+## ✅ Funding + deployment: DONE (2026-11-29, phase 2)
 
 Deployer wallet: `0x1359a91FeFf1dE87c4623E45d23C6B64a4547Ea1` (key in
-`~/workspace/evm-agent/wallet.json`, never share it). Current balance: **0**
-on Sepolia / Base Sepolia / Lasna (verified 2026-11-29).
+`~/workspace/evm-agent/wallet.json`, never share it). The wallet received
+0.05 Sepolia ETH from the Google faucet; 0.01 ETH was converted to lREACT
+via the Reactive faucet contract (tx
+`0x9bcf2c4ac9273022e9bb2659e1099152f1d81a3d2c41cff598170f4522ef6c67`,
+1.05 lREACT credited on Lasna). Everything below was deployed and the full
+demo loop executed on-chain at scaled funding (RSC 0.5 lREACT, vault
+0.01 ETH). Contract addresses and proof hashes are in the DoraHacks draft
+section below and in README.md. Remaining balances: ≈0.0149 Sepolia ETH,
+≈0.419 lREACT in the wallet; 0.4689 lREACT in the RSC.
 
-Needed: **≈0.3 Sepolia ETH** total. Any one of these browser faucets works
+<details><summary>Original unblock procedure (kept for reference)</summary>
+
+Needed: **≈0.3 Sepolia ETH** total (the live run used far less — see above).
+Any one of these browser faucets works
 (all need a login/wallet-connect — that's why it's a parent/user step):
 
 - Google Cloud Web3 faucet (Sepolia): https://cloud.google.com/application/web3/faucet/ethereum/sepolia
@@ -25,20 +35,17 @@ cast send 0x9b9BB25f1A81078C544C829c5EB7822d747Cf434 \
   --private-key $PK "request(address)" 0x1359a91FeFf1dE87c4623E45d23C6B64a4547Ea1 --value 0.1ether
 ```
 
-## Deploy + run the live loop (≈10 minutes once funded)
+</details>
 
-Follow README.md → "Deploy & demo (testnet)" steps 1–6 exactly. Budget:
-Sepolia deploys ≈0.02 ETH, vault callback funding 0.2 ETH, price pushes
-negligible; Lasna RSC funding 2 lREACT.
+## Deploy + live loop — executed 2026-11-29
 
-After step 6, collect the proof hashes:
-- Sepolia: feed deploy tx, `setPrice(2800…)` tx (no action), `setPrice(2400…)` tx (trigger)
-- Lasna (https://lasna.reactscan.net): the RSC's reactive transaction for the
-  crash tick (shows `CallbackRequest` emitted)
-- Sepolia: the callback transaction from proxy
-  `0xAa14d9Cd0f788Ca23d11805986C1d8bd035D23b4` to the vault (shows
-  `StopLossExecuted`) — find it in the vault's tx history on Sepolia Etherscan
-- Fill the addresses + hashes into README.md's table and evidence.md.
+Followed README.md → "Deploy & demo (testnet)" steps 1–6 with scaled
+funding (`RSC_FUND=0.5 lREACT`, `VAULT_FUND=0.01 ETH`). Proof hashes
+collected (full table in README.md):
+
+- Sepolia: feed deploy `0x13eafd609c653b9ce8a769346e0155fc812f414ebf3bfe0a5efa3b49d9892852`, `setPrice($2,800)` `0xd2c1b7feefa0a6dcae33f6c8475350cb40e8deefb07b0d27456376b61d2ebd38` (no action), `setPrice($2,400)` `0xf1551cdac4debe636724a7d4bf84c980142ff5e1dd49812f18fe6336d78aa42f` (trigger)
+- Lasna: dip reaction `0x41a239f6e47c608b89bd7b42dfc36f132562ece5cfe12d4dc9f0e3b6df490f44`; crash reaction with callback request `0x1c4602b09849e77fd9b79c0cbfff3623b049c06b505d29fe3c2183d5414a5204`
+- Sepolia: callback + liquidation tx `0x31f9af8e897ee3898451ab4ec98898c8cc1777e72526829e5e6e8d6aedd7d288` (to the official callback proxy `0xAa14d9Cd0f788Ca23d11805986C1d8bd035D23b4`; emits `StopLossExecuted`) — 10 mETH → 24,000 mUSD to the beneficiary, ≈12 s after the crash event.
 
 Optional but recommended: verify contracts with Sourcify
 (`forge verify-contract --verifier sourcify --chain-id <id> <addr> <Name>`)
@@ -81,8 +88,8 @@ Push under the user's account (ZZF20262026) with a one-time PAT as usual.
   unauthorized callers).
 
 - **Repo:** (after push)
-- **Contract addresses:** (from README table after deployment)
-- **Proof tx hashes:** (from README table after deployment)
+- **Contract addresses:** PriceFeed (Sepolia) `0x489fEFF6DB51D6F8136ba631d4ccEC0ff433F92f`; Mock mETH `0xbba53BEE8Cf8CE47bE3B848E28f3645352BcD8E5`; Mock mUSD `0xc933C692b0587f7163BffFC34894E6602876A503`; StopLossReactive (Lasna) `0xe9bE14df9880b93d0c2182b705a46cafdFE5383e`; StopLossVault (Sepolia) `0x19bF778ad3d75c0Af09223f71596313dFabc4942`
+- **Proof tx hashes:** dip push (no action) `0xd2c1b7feefa0a6dcae33f6c8475350cb40e8deefb07b0d27456376b61d2ebd38` → Lasna reaction `0x41a239f6e47c608b89bd7b42dfc36f132562ece5cfe12d4dc9f0e3b6df490f44`; crash push `0xf1551cdac4debe636724a7d4bf84c980142ff5e1dd49812f18fe6336d78aa42f` → Lasna trigger/callback request `0x1c4602b09849e77fd9b79c0cbfff3623b049c06b505d29fe3c2183d5414a5204` → Sepolia callback + liquidation `0x31f9af8e897ee3898451ab4ec98898c8cc1777e72526829e5e6e8d6aedd7d288` (10 mETH → 24,000 mUSD, ≈12 s end-to-end)
 
 ## Demo video script (< 3 min) — record after deployment
 
@@ -109,7 +116,7 @@ Lasna Reactscan RSC, Sepolia Etherscan vault) + terminal.
 
 ## Remaining checklist for parent
 
-- [ ] Fund wallet (above) → run deploy steps → fill README/evidence tables
+- [x] Fund wallet → run deploy steps → fill README/evidence tables (done 2026-11-29, scaled funding: 0.01 ETH converted, RSC 0.5 lREACT, vault 0.01 ETH; full loop executed on-chain)
 - [ ] Record demo video per script
 - [ ] Push GitHub repo
 - [ ] Register + submit on DoraHacks before 2026-12-06 04:00 CST
